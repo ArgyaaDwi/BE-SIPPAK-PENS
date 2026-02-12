@@ -5,7 +5,6 @@ import pandas as pd
 
 app = FastAPI()
 
-# load model
 rf = joblib.load("model/rf_full.joblib")
 xgb = joblib.load("model/xgb_full.joblib")
 svc = joblib.load("model/svc_full.joblib")
@@ -19,19 +18,17 @@ label_map = {0: "Rendah", 1: "Sedang", 2: "Tinggi"}
 
 @app.get("/")
 def root():
-    return {"status": "API IPK Prediction is running 🚀"}
+    return {"status": "SIPPAK | PENS API is running"}
 
 @app.post("/predict")
 def predict(data: dict):
     df = pd.DataFrame([data])
 
-    # ==== PREPROCESSING (samakan dengan training) ====
     df["PENGHASILAN_AYAH"] = df["PENGHASILAN_AYAH"].clip(lower=0).fillna(0)
     df["PENGHASILAN_IBU"]  = df["PENGHASILAN_IBU"].clip(lower=0).fillna(0)
     df["penghasilan_orangtua"] = df["PENGHASILAN_AYAH"] + df["PENGHASILAN_IBU"]
     df["penghasilan_orangtua_log"] = np.log1p(df["penghasilan_orangtua"])
 
-    # pastikan urutan fitur sama
     X = df[fitur_ml]
     X_sc = scaler.transform(X)
 
